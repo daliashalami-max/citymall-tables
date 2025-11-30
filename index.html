@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>معرفة طاولتك</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+      text-align: center;
+      color: #222;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-size: 14px;
+      color: #444;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      background: #007bff;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.95;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 14px;
+      background: #f1f4ff;
+      border: 1px solid #cbd5ff;
+      display: none;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .result.error {
+      background: #ffe5e5;
+      border-color: #ffb3b3;
+      color: #c62828;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h2>مرحباً بك 👋</h2>
+
+    <label>الاسم</label>
+    <input id="nameInput" type="text" placeholder="اكتب اسمك هنا">
+
+    <label>رقم الموظف (Employee ID)</label>
+    <input id="idInput" type="text" placeholder="مثال: 387">
+
+    <button onclick="lookup()">تأكيد</button>
+
+    <div id="resultBox" class="result"></div>
+  </div>
+
+  <script>
+    const guests = [
+      { id: "387", name: "محمد  القضاة", table: "Black" },
+      { id: "786", name: "إبراهيم  حماد", table: "Green / أخضر" },
+      { id: "736", name: "رانيه  ابو حجله", table: "Yellow / أصفر" },
+      { id: "812", name: "محمد  عبيد", table: "Dark Blue / كحلي" },
+      { id: "392", name: "أمين  صالح", table: "Orange / برتقالي" },
+      { id: "861", name: "ابراهيم طرخان", table: "Orange / برتقالي" },
+      { id: "811", name: "محمد  الزبده", table: "Red / أحمر" },
+      { id: "109", name: "عماد  شحادة", table: "Blue / أزرق" },
+      { id: "146", name: "معين الصويص", table: "Yellow / أصفر" },
+      { id: "1502", name: "خالد  عبد الغني", table: "Black / أسود" },
+      { id: "1500", name: "محمود  عبد الدايم", table: "Dark Blue / كحلي" },
+      { id: "922", name: "محمد  عوده", table: "Orange / برتقالي" },
+      { id: "637", name: "يزن  حمدان", table: "Blue / أزرق" },
+      { id: "730", name: "ناصر  الخطيب", table: "Yellow / أصفر" },
+      { id: "554", name: "إيهاب  برهومي", table: "Green / أخضر" },
+      { id: "078", name: "غسان  الرفايعه", table: "White / أبيض" },
+      { id: "901", name: "لينا  مخيمر", table: "White / أبيض" },
+      { id: "920", name: "قتيبه  جراح", table: "Dark Blue / كحلي" },
+      { id: "230", name: "أحمد  المعادات", table: "Green / أخضر" },
+      { id: "310", name: "زيد  الزيود", table: "Red / أحمر" },
+      { id: "619", name: "فايز  الربيع", table: "Orange / برتقالي" },
+      { id: "393", name: "طارق  الحياري", table: "Blue / أزرق" },
+      { id: "033", name: "عبدالله  الدكادكة", table: "Yellow / أصفر" },
+      { id: "140", name: "محمود  النبابته", table: "Green / أخضر" },
+      { id: "649", name: "أحمد  الثعلبي", table: "White / أبيض" },
+      { id: "759", name: "أمين  الديات", table: "White / أبيض" },
+      { id: "949", name: "بلال  الفواعير", table: "Dark Blue / كحلي" },
+      { id: "851", name: "ربحي  داود", table: "Dark Blue / كحلي" },
+      { id: "345", name: "سالم  الخطيب", table: "White / أبيض" },
+      { id: "942", name: "سليم  الزبون", table: "Orange / برتقالي" },
+      { id: "808", name: "عبد السلام  ابو خروب", table: "Black / أسود" },
+      { id: "850", name: "علاء غرايبه", table: "Black / أسود" },
+      { id: "950", name: "علي  فريحات", table: "Red / أحمر" },
+      { id: "923", name: "عمر الخنازره", table: "Red / أحمر" },
+      { id: "529", name: "محمد  الدويكات", table: "Orange / برتقالي" },
+      { id: "438", name: "محمد  ابو طالب", table: "Orange / برتقالي" },
+      { id: "632", name: "محمد  الحياصات", table: "Blue / أزرق" },
+      { id: "257", name: "محمد  الفقهاء", table: "Blue / أزرق" },
+      { id: "948", name: "محمد  الخطيب", table: "Yellow / أصفر" },
+      { id: "628", name: "محمد  العمد", table: "Yellow / أصفر" },
+      { id: "752", name: "أيمن  الخريسات", table: "Black / أسود" },
+      { id: "380", name: "خلف  العويمر", table: "Red / أحمر" },
+      { id: "898", name: "صبحه  الزيود", table: "Black / أسود" },
+      { id: "536", name: "حسام الدين  ابو عجور", table: "Blue / أزرق" },
+      { id: "675", name: "عامر  بعجاوي", table: "Green / أخضر" },
+      { id: "015", name: "احمد ي الصفدي", table: "Green / أخضر" },
+      { id: "951", name: "ميشيل  المدانات", table: "Black / أسود" },
+      { id: "385", name: "فايز  ربابعه", table: "Yellow / أصفر" },
+      { id: "737", name: "مراد  الجدعان", table: "White / أبيض" },
+      { id: "932", name: "علي  الزيود", table: "Green / أخضر" },
+      { id: "916", name: "محمد  الحوارات", table: "Black / أسود" },
+      { id: "045", name: "عبدالله  طوالبة", table: "Red / أحمر" },
+      { id: "167", name: "أحمد  الشطاوي", table: "Orange / برتقالي" },
+      { id: "627", name: "طارق  الفار", table: "Blue / أزرق" },
+      { id: "433", name: "قاسم  غنيمات", table: "Black / أسود" },
+      { id: "927", name: "قصي  العمرو", table: "Yellow / أصفر" },
+      { id: "817", name: "رايه  شعث", table: "Black / أسود" },
+      { id: "203", name: "خالدة  قطيشات", table: "Yellow / أصفر" },
+      { id: "406", name: "سامر  خريسات", table: "Yellow / أصفر" },
+      { id: "193", name: "حماده  عبد الغني", table: "Dark Blue / كحلي" },
+      { id: "141", name: "احمد  غانم", table: "Dark Blue / كحلي" },
+      { id: "305", name: "محمد  النجادا", table: "Dark Blue / كحلي" },
+      { id: "135", name: "هبه  المصري", table: "Dark Blue / كحلي" },
+      { id: "708", name: "هبة  الأعرج", table: "Blue / أزرق" },
+      { id: "952", name: "رشا  مصطفى", table: "Green / أخضر" },
+      { id: "329", name: "محمد  شاتي", table: "Blue / أزرق" },
+      { id: "935", name: "روان  الخليلي", table: "Orange / برتقالي" },
+      { id: "934", name: "ملاك  مسك", table: "Red / أحمر" },
+      { id: "773", name: "عبد الله  مهيار", table: "Red / أحمر" },
+      { id: "820", name: "زينه  الطاهر", table: "Green / أخضر" },
+      { id: "714", name: "اسامة  السباتين", table: "White / أبيض" },
+      { id: "944", name: "حلا  دودخ", table: "White / أبيض" },
+      { id: "947", name: "دينا  حاتوق", table: "Red / أحمر" },
+      { id: "945", name: "محمد  الشاشاني", table: "White / أبيض" },
+      { id: "882", name: "دانيل  الش", table: "Dark Blue / كحلي" }
+    ];
+
+    function lookup() {
+      const inputName = document.getElementById("nameInput").value.trim();
+      const inputId   = document.getElementById("idInput").value.trim();
+      const resultBox = document.getElementById("resultBox");
+
+      if (!inputName || !inputId) {
+        resultBox.className = "result error";
+        resultBox.style.display = "block";
+        resultBox.textContent = "رجاءً أدخل الاسم و رقم الموظف.";
+        return;
+      }
+
+      const match = guests.find(g =>
+        String(g.id).trim() === String(inputId).trim()
+      );
+
+      if (!match) {
+        resultBox.className = "result error";
+        resultBox.style.display = "block";
+        resultBox.textContent = "رقم الموظف غير موجود. الرجاء مراجعة الفريق.";
+        return;
+      }
+
+      resultBox.className = "result";
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `
+        نتمنى لك يوم جميل يا <b>${inputName}</b> 🌸<br>
+        طاولتك هي: <b>${match.table}</b><br>
+        ستجد باجّك على الطاولة.
+      `;
+    }
+  </script>
+</body>
+</html>
